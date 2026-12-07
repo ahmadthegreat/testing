@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kad Universiti</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<header>
+  <div><h1>Kad Universiti</h1><p>A multiplayer card-collecting game of Malaysian universities</p></div>
+  <div class="wallet">Player <b id="username">guest</b><br>Credits <b id="credits">—</b><br>Collected <b id="collected">—</b></div>
+</header>
+<nav>
+  <button class="active" data-tab="draw">Draw</button>
+  <button data-tab="collection">Collection</button>
+  <button data-tab="trading">Trading</button>
+  <button data-tab="players">Players</button>
+</nav>
+<section id="draw" class="screen">
+  <div class="intro"><div class="pack">KAD<br><small>UNIVERSITI</small></div>
+    <div><h2>Draw a card</h2><p>Collect cards representing universities across Malaysia.</p>
+      <p><b>SSR</b> 3% · <b>SR</b> 12% · <b>R</b> 35% · <b>N</b> 50%</p>
+      <p>One draw: 160 credits. Ten draws: 1,600 credits. A ten-draw guarantees SR or better if none appears naturally.</p>
+      <p id="pity"></p>
+      <div class="actions"><button class="primary" id="drawOne">Draw once · 160</button><button class="primary" id="drawTen">Draw ten · 1,600</button><button id="free">Collect 800 credits</button></div>
+    </div>
+  </div>
+  <div id="results" class="grid"></div>
+</section>
+<section id="collection" class="screen hidden"><h2>Your collection</h2><div id="collectionGrid" class="grid"></div></section>
+<section id="trading" class="screen hidden">
+  <h2>Trading board</h2>
+  <div class="panel"><label>Give <select id="give"></select></label><label>Want <select id="want"></select></label><button class="primary" id="postTrade">Post offer</button></div>
+  <div id="tradeList"></div>
+</section>
+<section id="players" class="screen hidden"><h2>Players</h2><div id="playerList"></div></section>
+</main>
+<div id="modal" class="modal hidden"><div class="modal-content"><button id="closeModal" class="close">×</button><div id="modalBody"></div></div></div>
+<div id="toast" class="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>

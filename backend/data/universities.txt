@@ -1,0 +1,69 @@
+UM|Universiti Malaya|Kuala Lumpur|1905|Public research|SSR
+USM|Universiti Sains Malaysia|Penang|1969|Public research|SSR
+UPM|Universiti Putra Malaysia|Serdang, Selangor|1931|Public research|SSR
+UKM|Universiti Kebangsaan Malaysia|Bangi, Selangor|1970|Public research|SSR
+UTM|Universiti Teknologi Malaysia|Johor Bahru|1904|Public research|SSR
+UTP|Universiti Teknologi PETRONAS|Seri Iskandar, Perak|1997|Private (PETRONAS)|SR
+UiTM|Universiti Teknologi MARA|Shah Alam, Selangor|1956|Public|SR
+IIUM|International Islamic University Malaysia|Gombak, Selangor|1983|Public|SR
+Monash|Monash University Malaysia|Subang Jaya, Selangor|1998|Foreign branch campus|SR
+Taylor’s|Taylor’s University|Subang Jaya, Selangor|1969|Private|SR
+Notts|University of Nottingham Malaysia|Semenyih, Selangor|2000|Foreign branch campus|SR
+UMS|Universiti Malaysia Sabah|Kota Kinabalu, Sabah|1994|Public|R
+UNIMAS|Universiti Malaysia Sarawak|Kota Samarahan, Sarawak|1992|Public|R
+UUM|Universiti Utara Malaysia|Sintok, Kedah|1984|Public|R
+Sunway|Sunway University|Subang Jaya, Selangor|1987|Private|R
+UTAR|Universiti Tunku Abdul Rahman|Kampar, Perak|2002|Private (non-profit)|R
+MMU|Multimedia University|Cyberjaya|1994|Private|R
+UMPSA|Universiti Malaysia Pahang Al-Sultan Abdullah|Pekan, Pahang|2002|Public|N
+UTeM|Universiti Teknikal Malaysia Melaka|Durian Tunggal, Melaka|2000|Public|N
+UNITEN|Universiti Tenaga Nasional|Putrajaya|1976|Private (TNB)|N
+XMUM|Xiamen University Malaysia|Salak Tinggi, Selangor|2015|Foreign branch campus|N
+HWUM|Heriot-Watt University Malaysia|Putrajaya|2013|Foreign branch campus|N
+USIM|Islamic Science University of Malaysia|Nilai, Negeri Sembilan|1997|Public (Islamic)|R
+UPNM|National Defence University of Malaysia|Kuala Lumpur|1995|Public (Military)|R
+UPSI|Sultan Idris Education University|Tanjung Malim, Perak|1922|Public (Education)|R
+UniSZA|Sultan Zainal Abidin University|Kuala Terengganu|1980|Public (Islamic)|R
+UTHM|Tun Hussein Onn University of Malaysia|Batu Pahat, Johor|1993|Public (Technical)|R
+UMK|University of Malaysia Kelantan|Kelantan|2007|Public (Entrepreneurship)|N
+UniMAP|University of Malaysia Perlis|Arau, Perlis|2001|Public (Technical)|R
+UMT|University of Malaysia Terengganu|Kuala Terengganu|1996|Public (Science & Technology)|R
+Curtin|Curtin University Malaysia|Miri, Sarawak|1999|Foreign branch campus|SR
+Soton|University of Southampton Malaysia|Iskandar Puteri, Johor|2012|Foreign branch campus|SR
+APU|Asia Pacific University of Technology & Innovation|Bukit Jalil, Kuala Lumpur|1993|Private|SR
+IMU|IMU University|Bukit Jalil, Kuala Lumpur|1992|Private|SR
+UCSI|UCSI University|Cheras, Kuala Lumpur|1986|Private|R
+INTI|INTI International University|Nilai, Negeri Sembilan|1986|Private|R
+HELP|HELP University|Kuala Lumpur|1986|Private|R
+Limkok|Limkokwing University of Creative Technology|Cyberjaya, Selangor|1992|Private|R
+Reading|University of Reading Malaysia|Iskandar Puteri, Johor|2013|Foreign branch campus|R
+Swinburne|Swinburne University of Technology Sarawak|Kuching, Sarawak|2000|Foreign branch campus|R
+AIMST|AIMST University|Bedong, Kedah|2001|Private|N
+AIU|Albukhary International University|Alor Setar, Kedah|2010|Private|N
+MEDIU|Al-Madinah International University|Shah Alam, Selangor|2006|Private|N
+Binary|Binary University|Puchong, Selangor|1984|Private|N
+MAHSA|MAHSA University|Petaling Jaya, Selangor|2005|Private|N
+MSU|Management & Science University|Shah Alam, Selangor|2001|Private|N
+MUST|Malaysia University of Science & Technology|Petaling Jaya, Selangor|2000|Private|N
+Nilai U|Nilai University|Nilai, Negeri Sembilan|1997|Private|N
+OUM|Open University Malaysia|Kuala Lumpur|2000|Private (open learning)|N
+Perdana|Perdana University|Kuala Lumpur|2011|Private|N
+Quest|Quest International University|Ipoh, Perak|2008|Private|N
+SEGi|SEGi University|Kota Damansara, Selangor|1977|Private|N
+TAR UMT|Tunku Abdul Rahman University of Management and Technology|Setapak, Kuala Lumpur|1969|Private|N
+UNIRAZAK|Tun Abdul Razak University|Petaling Jaya, Selangor|1998|Private|N
+UNITAR|UNITAR International University|Petaling Jaya, Selangor|2011|Private|N
+UoC|University of Cyberjaya|Cyberjaya, Selangor|2005|Private|N
+UniKL|University of Kuala Lumpur|Kuala Lumpur|2002|Private (MARA)|N
+UNISEL|University of Selangor|Shah Alam, Selangor|1999|Private|N
+UOW|University of Wollongong Malaysia|Shah Alam, Selangor|1983|Foreign branch campus|N
+NUMed|Newcastle University Medicine Malaysia|Iskandar Puteri, Johor|2009|Foreign branch campus|N
+RUMC|RCSI & UCD Malaysia Campus|George Town, Penang|1996|Foreign branch campus|N
+WOU|Wawasan Open University|George Town, Penang|2006|Private (open learning)|N
+UTS|University of Technology Sarawak|Sibu, Sarawak|2013|Private|N
+UM-Wales|University of Malaya-Wales|Kuala Lumpur|2013|Private|N
+RUI|Raffles University Iskandar|Iskandar Puteri, Johor|2012|Private|N
+KLUST|Kuala Lumpur University of Science & Technology|Kajang, Selangor|1973|Private|N
+UIS|Selangor Islamic University|Bangi, Selangor|1995|Private (Islamic)|N
+CityU|City University|Petaling Jaya, Selangor|1984|Private|N
+AeU|Asia e University|Kuala Lumpur|2007|Private (e-learning)|N

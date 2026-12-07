@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: kad-universiti
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /api/health
+    envVars:
+      - key: KAD_DATA_DIR
+        value: /tmp/kad-universiti-data
+      - key: KAD_FRONTEND_DIR
+        value: /app/frontend
+      - key: KAD_ROOM_PASSWORD
+        sync: false
