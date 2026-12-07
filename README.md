@@ -45,14 +45,15 @@ Requirements: JDK 17 or later.
 
 - The trading form now automatically excludes the card selected under **Give** from the **Want** list, preventing invalid same-card offers. Offers can be accepted by another player who owns the requested card, or cancelled by the player who posted them.
 - Open a university card in your collection to use **Ask about this university**. The server only answers questions about cards the current player owns. The assistant receives the university facts stored in `universities.txt` and is instructed not to invent current admissions, fee, programme or accreditation details.
-- The AI feature uses the OpenAI Responses API from the Java backend. It requires an OpenAI API key and API billing; a ChatGPT subscription does not include API usage.
+- The AI feature uses the Google Gemini Developer API from the Java backend. It is configured to use `gemini-3.8-flash` by default. Google offers a free tier for selected models, subject to model availability and rate limits. On the free tier, Google may use submitted prompts and responses to improve its products; do not send private or sensitive information.
 
-### Enable the AI feature on Render
+### Enable the free-tier Gemini AI feature on Render
 
-1. Create an API key in your OpenAI Platform account: https://platform.openai.com/api-keys
-2. In the Render dashboard, open the `kad-universiti` web service and go to **Environment**.
-3. Add `OPENAI_API_KEY` with your secret API key as its value. Do not put this key in `frontend/app.js`, commit it to GitHub, or share it in chat.
-4. Keep `OPENAI_MODEL` as `gpt-5.4-mini` unless you deliberately choose another model available to your API account.
-5. Save the environment changes and redeploy the service.
+1. Open Google AI Studio: https://aistudio.google.com/ and sign in.
+2. Open the API keys page and create an API key for a project with Gemini API access.
+3. In the Render dashboard, open the `kad-universiti` web service and go to **Environment**.
+4. Add an environment variable named `GEMINI_API_KEY` and paste the key as its value. Do not put the key in `frontend/app.js`, commit it to GitHub, or share it in chat.
+5. Optionally add `GEMINI_MODEL` with value `gemini-3.8-flash`. Otherwise the backend uses that default.
+6. Save the environment changes and redeploy the service.
 
-If `OPENAI_API_KEY` is not configured, trading and the rest of the game continue to work, but the AI chat displays a setup message. API usage is billed separately by OpenAI.
+If `GEMINI_API_KEY` is not configured, trading and the rest of the game continue to work, but the AI chat displays a setup message. The free tier has usage limits; if HTTP 429 occurs, wait for the quota window to reset and check usage in Google AI Studio.

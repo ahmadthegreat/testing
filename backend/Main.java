@@ -125,41 +125,48 @@ public class Main {
         if (question.length() > 10000)
             throw new GameException("Please keep your message under 10,000 characters.");
 
-        String apiKey = System.getenv("OPENAI_API_KEY");
+        String apiKey = System.getenv("GEMINI_API_KEY");
         if (apiKey == null || apiKey.isBlank())
-            throw new IllegalStateException("The AI assistant is not configured yet. Add OPENAI_API_KEY in Render environment variables.");
+            throw new IllegalStateException("The AI assistant is not configured yet. Add GEMINI_API_KEY in Render environment variables.");
 
         University u = game.getUniversities()[universityId];
-        String input = "University card information (provided by the game):\n" +
+        String prompt = "University card information (provided by the game):\n" +
             "Name: " + u.getName() + "\nAbbreviation: " + u.getAbbreviation() +
             "\nCity: " + u.getCity() + "\nEstablished: " + u.getYear() +
             "\nInstitution type: " + u.getType() + "\nCard rarity: " + u.getRarity() +
-            "\n\nConversation and latest question:\n" + question;
-        String model = System.getenv("OPENAI_MODEL");
-        if (model == null || model.isBlank()) model = "gpt-5.4-mini";
-        String body = "{\"model\":\"" + jsonEscape(model) + "\",\"instructions\":\"" +
-            jsonEscape("You are the Kad Universiti university information assistant. Answer clearly and helpfully about the university in the card. Use the supplied card facts as context, but do not invent facts. If asked about current admission requirements, tuition fees, programmes, scholarships, accreditation or deadlines and you do not have reliable current information, say that it must be checked on the university's official website. Make clear when you are giving general guidance rather than confirmed university-specific facts. Keep answers suitable for university students.") +
-            "\",\"input\":\"" + jsonEscape(input) + "\",\"store\":false}";
+            "\n\nPlayer's question:\n" + question;
+        String model = System.getenv("GEMINI_MODEL");
+        if (model == null || model.isBlank()) model = "gemini-3.8-flash";
+        String instruction = "You are the Kad Universiti university information assistant. Answer clearly and helpfully about the university in the card. Use the supplied card facts as context, but do not invent facts. If asked about current admission requirements, tuition fees, programmes, scholarships, accreditation or deadlines and you do not have reliable current information, say that it must be checked on the university's official website. Make clear when you are giving general guidance rather than confirmed university-specific facts. Keep answers suitable for university students.";
+        String body = "{\"systemInstruction\":{\"parts\":[{\"text\":\"" + jsonEscape(instruction) +
+            "\"}]},\"contents\":[{\"role\":\"user\",\"parts\":[{\"text\":\"" + jsonEscape(prompt) +
+            "\"}]}],\"generationConfig\":{\"temperature\":0.5,\"maxOutputTokens\":800}}";
 
         HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(20)).build();
         HttpRequest request = HttpRequest.newBuilder()
-            .uri(URI.create("https://api.openai.com/v1/responses"))
+            .uri(URI.create("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent"))
             .timeout(Duration.ofSeconds(90))
-            .header("Authorization", "Bearer " + apiKey)
+            .header("x-goog-api-key", apiKey)
             .header("Content-Type", "application/json")
             .POST(HttpRequest.BodyPublishers.ofString(body, StandardCharsets.UTF_8))
             .build();
         HttpResponse<String> result = client.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
         if (result.statusCode() < 200 || result.statusCode() >= 300) {
-            System.err.println("OpenAI API returned HTTP " + result.statusCode() + ": " + result.body());
-            throw new IllegalStateException(result.statusCode() == 401
-                ? "The AI API key was rejected. Check OPENAI_API_KEY in Render."
-                : "The AI service could not complete the request (HTTP " + result.statusCode() + "). Check your API billing and model settings.");
+            System.err.println("Gemini API returned HTTP " + result.statusCode() + ": " + result.body());
+            String message;
+            if (result.statusCode() == 400 || result.statusCode() == 404)
+                message = "Gemini rejected the model or request. Check GEMINI_MODEL in Render; the default is gemini-3.8-flash.";
+            else if (result.statusCode() == 401 || result.statusCode() == 403)
+                message = "The Gemini API key was rejected or does not have access. Check GEMINI_API_KEY in Render.";
+            else if (result.statusCode() == 429)
+                message = "Gemini's free-tier rate limit or quota has been reached. Wait and try again later, or check your Google AI Studio quota.";
+            else
+                message = "The Gemini AI service could not complete the request (HTTP " + result.statusCode() + "). Please try again later.";
+            throw new IllegalStateException(message);
         }
-        String answer = jsonStringValue(result.body(), "output_text");
-        if (answer == null) answer = jsonStringValue(result.body(), "text");
+        String answer = jsonStringValue(result.body(), "text");
         if (answer == null || answer.isBlank())
-            throw new IllegalStateException("The AI service returned an empty answer. Please try again.");
+            throw new IllegalStateException("Gemini returned an empty answer. Please try again.");
         return "{\"answer\":\"" + jsonEscape(answer) + "\"}";
     }
 
