@@ -39,3 +39,20 @@ Requirements: JDK 17 or later.
 - The room password is a shared access gate, not individual account authentication. Anyone who knows it may be able to use another player's username. Only share it with people you trust.
 - Do not use real personal information as player names.
 - Render's free service may sleep when idle and can take a little time to wake up. Availability and free-plan limits are controlled by Render and may change.
+
+
+## Trading and AI university assistant update
+
+- The trading form now automatically excludes the card selected under **Give** from the **Want** list, preventing invalid same-card offers. Offers can be accepted by another player who owns the requested card, or cancelled by the player who posted them.
+- Open a university card in your collection to use **Ask about this university**. The server only answers questions about cards the current player owns. The assistant receives the university facts stored in `universities.txt` and is instructed not to invent current admissions, fee, programme or accreditation details.
+- The AI feature uses the OpenAI Responses API from the Java backend. It requires an OpenAI API key and API billing; a ChatGPT subscription does not include API usage.
+
+### Enable the AI feature on Render
+
+1. Create an API key in your OpenAI Platform account: https://platform.openai.com/api-keys
+2. In the Render dashboard, open the `kad-universiti` web service and go to **Environment**.
+3. Add `OPENAI_API_KEY` with your secret API key as its value. Do not put this key in `frontend/app.js`, commit it to GitHub, or share it in chat.
+4. Keep `OPENAI_MODEL` as `gpt-5.4-mini` unless you deliberately choose another model available to your API account.
+5. Save the environment changes and redeploy the service.
+
+If `OPENAI_API_KEY` is not configured, trading and the rest of the game continue to work, but the AI chat displays a setup message. API usage is billed separately by OpenAI.

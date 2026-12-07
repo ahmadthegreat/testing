@@ -13,6 +13,11 @@ import java.security.MessageDigest;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
 
 public class Main {
     private static GameService game;
@@ -83,6 +88,10 @@ public class Main {
             } else if (path.equals("/api/free") && method.equals("POST")) {
                 game.collectCredits(player);
                 response = stateJson(game.getPlayer(player));
+            } else if (path.equals("/api/ask") && method.equals("POST")) {
+                int universityId = integer(value(params, "universityId"), -1);
+                String question = value(params, "question");
+                response = askUniversity(player, universityId, question);
             } else if (path.equals("/api/trade") && method.equals("POST")) {
                 game.postTrade(player, integer(value(params, "give"), -1), integer(value(params, "want"), -1));
                 response = tradesJson();
@@ -102,6 +111,93 @@ public class Main {
         } catch (Exception e) {
             send(exchange, 500, "{\"error\":\"Server error: " + jsonEscape(e.getMessage() == null ? "unknown" : e.getMessage()) + "\"}");
         }
+    }
+
+
+    private static String askUniversity(String username, int universityId, String question) throws Exception {
+        Player player = game.getPlayer(username);
+        if (universityId < 0 || universityId >= game.getUniversityCount())
+            throw new GameException("That university card does not exist.");
+        if (player.countCard(universityId) < 1)
+            throw new GameException("You can only ask about a university card you have collected.");
+        if (question == null || question.isBlank())
+            throw new GameException("Enter a question first.");
+        if (question.length() > 10000)
+            throw new GameException("Please keep your message under 10,000 characters.");
+
+        String apiKey = System.getenv("OPENAI_API_KEY");
+        if (apiKey == null || apiKey.isBlank())
+            throw new IllegalStateException("The AI assistant is not configured yet. Add OPENAI_API_KEY in Render environment variables.");
+
+        University u = game.getUniversities()[universityId];
+        String input = "University card information (provided by the game):\n" +
+            "Name: " + u.getName() + "\nAbbreviation: " + u.getAbbreviation() +
+            "\nCity: " + u.getCity() + "\nEstablished: " + u.getYear() +
+            "\nInstitution type: " + u.getType() + "\nCard rarity: " + u.getRarity() +
+            "\n\nConversation and latest question:\n" + question;
+        String model = System.getenv("OPENAI_MODEL");
+        if (model == null || model.isBlank()) model = "gpt-5.4-mini";
+        String body = "{\"model\":\"" + jsonEscape(model) + "\",\"instructions\":\"" +
+            jsonEscape("You are the Kad Universiti university information assistant. Answer clearly and helpfully about the university in the card. Use the supplied card facts as context, but do not invent facts. If asked about current admission requirements, tuition fees, programmes, scholarships, accreditation or deadlines and you do not have reliable current information, say that it must be checked on the university's official website. Make clear when you are giving general guidance rather than confirmed university-specific facts. Keep answers suitable for university students.") +
+            "\",\"input\":\"" + jsonEscape(input) + "\",\"store\":false}";
+
+        HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(20)).build();
+        HttpRequest request = HttpRequest.newBuilder()
+            .uri(URI.create("https://api.openai.com/v1/responses"))
+            .timeout(Duration.ofSeconds(90))
+            .header("Authorization", "Bearer " + apiKey)
+            .header("Content-Type", "application/json")
+            .POST(HttpRequest.BodyPublishers.ofString(body, StandardCharsets.UTF_8))
+            .build();
+        HttpResponse<String> result = client.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+        if (result.statusCode() < 200 || result.statusCode() >= 300) {
+            System.err.println("OpenAI API returned HTTP " + result.statusCode() + ": " + result.body());
+            throw new IllegalStateException(result.statusCode() == 401
+                ? "The AI API key was rejected. Check OPENAI_API_KEY in Render."
+                : "The AI service could not complete the request (HTTP " + result.statusCode() + "). Check your API billing and model settings.");
+        }
+        String answer = jsonStringValue(result.body(), "output_text");
+        if (answer == null) answer = jsonStringValue(result.body(), "text");
+        if (answer == null || answer.isBlank())
+            throw new IllegalStateException("The AI service returned an empty answer. Please try again.");
+        return "{\"answer\":\"" + jsonEscape(answer) + "\"}";
+    }
+
+    // Reads a JSON string value for a named property, including escaped characters.
+    private static String jsonStringValue(String json, String key) {
+        String marker = "\"" + key + "\"";
+        int at = json.indexOf(marker);
+        if (at < 0) return null;
+        at = json.indexOf(':', at + marker.length());
+        if (at < 0) return null;
+        at++;
+        while (at < json.length() && Character.isWhitespace(json.charAt(at))) at++;
+        if (at >= json.length() || json.charAt(at) != '\"') return null;
+        StringBuilder out = new StringBuilder();
+        for (int i = at + 1; i < json.length(); i++) {
+            char c = json.charAt(i);
+            if (c == '\"') return out.toString();
+            if (c != '\\') { out.append(c); continue; }
+            if (++i >= json.length()) return null;
+            char escaped = json.charAt(i);
+            switch (escaped) {
+                case '\"': out.append('\"'); break;
+                case '\\': out.append('\\'); break;
+                case '/': out.append('/'); break;
+                case 'b': out.append('\b'); break;
+                case 'f': out.append('\f'); break;
+                case 'n': out.append('\n'); break;
+                case 'r': out.append('\r'); break;
+                case 't': out.append('\t'); break;
+                case 'u':
+                    if (i + 4 >= json.length()) return null;
+                    try { out.append((char)Integer.parseInt(json.substring(i + 1, i + 5), 16)); }
+                    catch (NumberFormatException ex) { return null; }
+                    i += 4; break;
+                default: return null;
+            }
+        }
+        return null;
     }
 
     private static String readBody(HttpExchange ex) throws IOException {
@@ -177,7 +273,9 @@ public class Main {
         return b.append("]").toString();
     }
     private static String jsonEscape(String s) {
-        return s.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n").replace("\r", "");
+        return s.replace("\\", "\\\\").replace("\"", "\\\"")
+            .replace("\b", "\\b").replace("\f", "\\f")
+            .replace("\n", "\\n").replace("\r", "\\r").replace("\t", "\\t");
     }
     private static void printNetworkAddresses(int port) {
         try {

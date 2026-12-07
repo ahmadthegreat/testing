@@ -49,9 +49,19 @@ function renderResults(cards) {
   $("results").innerHTML = cards.map(c=>cardMarkup(universities[c.id],state.owned[c.id])).join("");
 }
 function renderTradeOptions() {
-  let owned = universities.filter(u=>state.owned[u.id]>0);
+  const previousGive = $("give").value;
+  const owned = universities.filter(u=>state.owned[u.id]>0);
   $("give").innerHTML = owned.map(u=>`<option value="${u.id}">${escapeHtml(u.ab)} · ${u.rarity} (×${state.owned[u.id]})</option>`).join("");
-  $("want").innerHTML = universities.map(u=>`<option value="${u.id}">${escapeHtml(u.ab)} · ${u.rarity}</option>`).join("");
+  if (owned.some(u=>String(u.id)===previousGive)) $("give").value = previousGive;
+  renderWantOptions();
+  $("postTrade").disabled = owned.length===0 || universities.length<2;
+}
+function renderWantOptions() {
+  const giveId = $("give").value;
+  const previousWant = $("want").value;
+  const choices = universities.filter(u=>String(u.id)!==giveId);
+  $("want").innerHTML = choices.map(u=>`<option value="${u.id}">${escapeHtml(u.ab)} · ${u.rarity}</option>`).join("");
+  if (choices.some(u=>String(u.id)===previousWant)) $("want").value = previousWant;
 }
 async function refresh() {
   state = await api("state?player="+encodeURIComponent(currentPlayer));
@@ -91,6 +101,7 @@ function switchTab(tab) {
 }
 document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>switchTab(b.dataset.tab)));
 $("closeModal").onclick=hideModal;
+$("give").addEventListener("change",renderWantOptions);
 $("drawOne").onclick=()=>draw(1);
 $("drawTen").onclick=()=>draw(10);
 async function draw(count) {
@@ -114,12 +125,37 @@ $("tradeList").addEventListener("click",async e=>{
     if(e.target.dataset.cancel){await api("cancel",{player:currentPlayer,id:e.target.dataset.cancel});await refresh();toast("Offer cancelled and card returned.");}
   }catch(err){toast(err.message);}
 });
+const cardChats = {};
 document.addEventListener("click",e=>{
   const c=e.target.closest("[data-card]"); if(!c)return;
   const u=universities[Number(c.dataset.card)];
+  if (!state || state.owned[u.id] < 1) return;
+  cardChats[u.id] = cardChats[u.id] || [];
+  const history = cardChats[u.id];
   showModal(`<h2>${escapeHtml(u.name)}</h2><p><b>${escapeHtml(u.ab)}</b> · ${escapeHtml(u.rarity)}</p>
     <p>${escapeHtml(u.city)} · Established ${escapeHtml(u.year)}</p><p>${escapeHtml(u.type)}</p>
-    <p>For current programmes, entry requirements, fees and accreditation, check the university's official website and the Malaysian Qualifications Agency.</p>`);
+    <hr><h3>Ask about this university</h3>
+    <div id="aiTranscript" class="ai-transcript">${history.length ? history.map(m=>`<p class="ai-${m.role}"><b>${m.role==="user"?"You":"Assistant"}:</b> ${escapeHtml(m.text).replace(/\n/g,"<br>")}</p>`).join("") : "<p>Ask about courses, campus life, admissions, career paths or anything else about this university.</p>"}</div>
+    <form id="aiForm" class="ai-form"><textarea id="aiQuestion" rows="3" maxlength="1200" placeholder="Ask a question..."></textarea><button class="primary" id="aiSend" type="submit">Ask AI</button></form>
+    <p class="ai-note">AI answers may be inaccurate. Verify current fees, programmes and admission requirements with the university.</p>`);
+  $("aiForm").onsubmit=async ev=>{
+    ev.preventDefault();
+    const question=$("aiQuestion").value.trim(); if(!question)return;
+    const transcript=$("aiTranscript");
+    history.push({role:"user",text:question});
+    transcript.innerHTML += `<p class="ai-user"><b>You:</b> ${escapeHtml(question)}</p>`;
+    $("aiQuestion").value=""; $("aiSend").disabled=true; $("aiSend").textContent="Thinking...";
+    try {
+      const conversation=history.slice(-8).map(m=>(m.role==="user"?"User":"Assistant")+": "+m.text).join("\n\n");
+      const result=await api("ask",{player:currentPlayer,universityId:u.id,question:conversation});
+      history.push({role:"assistant",text:result.answer});
+      transcript.innerHTML += `<p class="ai-assistant"><b>Assistant:</b> ${escapeHtml(result.answer).replace(/\n/g,"<br>")}</p>`;
+    } catch(err) {
+      history.pop();
+      transcript.innerHTML += `<p class="ai-error">${escapeHtml(err.message)}</p>`;
+    } finally { $("aiSend").disabled=false; $("aiSend").textContent="Ask AI"; }
+    transcript.scrollTop=transcript.scrollHeight;
+  };
 });
 async function start() {
   try {
